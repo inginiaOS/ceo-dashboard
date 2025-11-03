@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InginiaOS — Executive Dashboard (โครงการ: โกดังกระถาง)</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b0c0f; --bg-elev:#12141a; --card:#151922;
+      --muted:#8B93A7; --muted-2:#6f778b; --text:#E8ECF3;
+      --border:#212837; --accent:#39ff88; --accent-soft:#1dd77033;
+      --warn:#ffd166; --ok:#46e6a6; --bad:#ff6b6b;
+      --shadow:0 8px 24px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+      --radius-xl:18px; --radius-lg:14px; --radius-md:12px; --radius-sm:10px;
+      --container:1180px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:"Kanit","Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:radial-gradient(1200px 600px at 75% -10%, #1a3a2a50 0%, transparent 60%),linear-gradient(180deg,#0b0c0f,#0b0c0f);
+      color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{max-width:var(--container); margin-inline:auto; padding:24px}
+
+    /* Header */
+    .header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:18px 20px; border:1px solid var(--border);
+      background:linear-gradient(180deg,#161a22,#11151c); border-radius:var(--radius-xl); box-shadow:var(--shadow);
+      position:relative; overflow:hidden;
+    }
+    .header::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 120px at 20% -10%, #39ff8822 0%, transparent 60%);pointer-events:none}
+    .brand{display:flex; align-items:center; gap:14px; min-width:0}
+    /* SITE LOGO (on header, NOT client logo) */
+    .site-logo{
+      display:flex; align-items:center; justify-content:center; padding:8px 12px;
+      border:1px solid #223147; border-radius:14px; background:linear-gradient(180deg,#0f1420,#0a0e16);
+      box-shadow:inset 0 0 0 1px rgba(12,16,26,.9), 0 0 32px #39ff881a, 0 6px 18px rgba(0,0,0,.45);
+    }
+    .site-logo img{height:36px; max-width:160px; object-fit:contain; filter:drop-shadow(0 0 10px rgba(57,255,136,.25))}
+    @media (min-width:920px){ .site-logo img{height:42px; max-width:200px} }
+    .title{min-width:0}
+    .title h1{font-size:18px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .title .sub{color:var(--muted);font-size:13px}
+    .meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+    .status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #1f2737;border-radius:999px;background:linear-gradient(180deg,#151a22,#0f131a);font-size:13px;color:#cfe8da;white-space:nowrap}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 16px var(--accent);position:relative}
+    .dot.pulse::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:1px solid var(--accent);opacity:.6;animation:pulse 1.8s ease-out infinite}
+    @keyframes pulse{0%{transform:scale(.4);opacity:.9}70%{transform:scale(1.6);opacity:0}100%{transform:scale(1.6);opacity:0}}
+    .exec-badge{font:700 11px/1 "Inter";letter-spacing:.3px;color:#031e12;background:linear-gradient(180deg,#39ff88,#21c366);border:1px solid #1ea85a;padding:7px 10px;border-radius:999px;box-shadow:0 0 0 3px #39ff881A}
+
+    /* Blocks */
+    .grid{display:grid;gap:22px;margin-top:22px;grid-template-columns:1fr}
+    .block{
+      border:1px solid var(--border); background:linear-gradient(180deg,#171c25,#121621);
+      border-radius:var(--radius-xl); padding:18px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+    }
+    .block::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,transparent,transparent 70%,#39ff8814);mask:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);pointer-events:none}
+    .block-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;border-bottom:1px dashed #243047;padding-bottom:12px}
+    .block-title{display:flex;align-items:center;gap:10px;font-weight:600}
+    .block-title .tag{font:600 12px/1 "Inter";color:#0e1a14;background:linear-gradient(180deg,#39ff88,#22c76a);border:1px solid #1ea85a;padding:4px 8px;border-radius:8px;box-shadow:0 0 0 3px #39ff881A}
+    .help{color:var(--muted);font-size:13px}
+
+    .cards{display:grid;gap:14px;grid-template-columns:1fr}
+    .card{border:1px solid #233049;background:linear-gradient(180deg,#141a22,#0f131a);border-radius:14px;padding:14px}
+    .k{color:var(--muted-2);font-size:12px;letter-spacing:.3px}
+    .v{font-weight:500}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .sep{height:1px;background:linear-gradient(90deg,transparent,#2a3246,transparent);margin:10px 0}
+
+    /* Executive rings */
+    .progress{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+    .ring{--size:86px;--thick:10px;width:var(--size);height:var(--size);border-radius:50%;
+      background:conic-gradient(var(--accent) calc(var(--val,0)*1%), #223248 0);
+      display:grid;place-items:center;box-shadow:0 0 28px #39ff881a, inset 0 0 0 1px #0b111a;position:relative}
+    .ring::after{content:"";position:absolute;inset:calc(var(--thick));border-radius:50%;background:linear-gradient(180deg,#121a24,#0e131b);border:1px solid #223248}
+    .ring .txt{position:relative;z-index:1;font:700 16px "Inter";color:#dffdea}
+    .ring .sub{position:relative;z-index:1;font:500 10px "Inter";color:#a6c4b8;margin-top:2px}
+
+    /* Status list */
+    .sys{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+    .sys-summary{border:1px solid #263149;border-radius:14px;background:
+      radial-gradient(400px 140px at 20% -10%, #39ff8822 0%, transparent 60%),
+      linear-gradient(180deg,#121722,#0e1219);padding:14px;display:grid;gap:12px}
+    .sys-kpis{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+    .kpi{border:1px solid #243049;border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#131923,#0e1219)}
+    .kpi .label{font:600 11px "Inter";color:#a9b7cf;letter-spacing:.2px}
+    .kpi .val{font:700 18px "Inter";margin-top:4px}
+    .kpi .note{font:500 11px "Inter";color:#9bb0c7;margin-top:2px}
+    .sys-list .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #243049;border-radius:12px;background:linear-gradient(180deg,#131923,#0e1219)}
+    .badge{font:600 11px "Inter";padding:6px 8px;border-radius:8px;background:#0f161f;border:1px solid #22314a;color:#a8c5b6}
+    .badge.ok{color:#092817;background:#1df49a1a;border-color:#2be58f}
+    .badge.warn{color:#332400;background:#ffd16622;border-color:#ffd166}
+    .badge.bad{color:#360b0b;background:#ff6b6b22;border-color:#ff6b6b}
+
+    /* Funnel (kept minimal for exec) */
+    .funnel{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+    .stage{border:1px dashed #2a3246;border-radius:14px;padding:12px;background:linear-gradient(180deg,#121823,#0f141c)}
+    .stage h4{margin:0 0 6px;font-weight:600}
+    .metric{display:flex;gap:10px;align-items:center;font-size:13px;color:#cfe8da}
+    .bars{display:flex;gap:6px;align-items:flex-end;height:48px;margin-top:8px}
+    .bar{width:10px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#39ff88,#24c86a);box-shadow:0 0 12px #39ff8855}
+    .bar.m{opacity:.8}.bar.s{opacity:.55}
+
+    .highlights .hl{border:1px solid #25324a;border-radius:12px;padding:10px;display:grid;gap:8px;background:linear-gradient(180deg,#141a22,#0f141c)}
+    .hl .title{font-weight:600}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;color:#b8c6d8;font:500 12px "Inter"}
+    .stat{padding:6px 8px;border-radius:8px;border:1px solid #2a354d;background:#0f151e}
+
+    .insights{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .ai-note{border:1px solid #223049;border-radius:14px;padding:14px;background:
+      radial-gradient(280px 100px at 10% -10%, #39ff8822 0%, transparent 60%),
+      linear-gradient(180deg,#121722,#0e1219)}
+    .ai-note .lead{font-size:15px;color:#daf6e6}
+    .next{display:grid;gap:8px;margin-top:8px}
+    .nx{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #25324a;border-radius:10px;background:#0f151e}
+    .idx{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(180deg,#39ff88,#21c366);color:#05311c;font:700 12px "Inter";box-shadow:0 0 0 3px #39ff881A}
+    .rank{display:grid;gap:8px}
+    .rank .item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid #243148;border-radius:10px;padding:10px 12px;background:#0f151e}
+    .chip{font:600 11px "Inter";padding:5px 8px;border-radius:999px;border:1px solid #2b3852;color:#a6bed1}
+    .score{font:700 12px "Inter";color:#d1ffea}
+
+    /* Responsive */
+    @media (min-width:760px){
+      .grid{grid-template-columns:1fr 1fr}
+      .cards{grid-template-columns:1fr 1fr}
+      .row{grid-template-columns:repeat(4,1fr)}
+      .row-3{grid-template-columns:repeat(3,1fr)}
+      .sys,.funnel,.insights{grid-template-columns:1.25fr 1fr}
+    }
+    @media (min-width:1024px){
+      .grid{grid-template-columns:1.1fr 1fr}
+      .cards{grid-template-columns:repeat(3,1fr)}
+      .funnel{grid-template-columns:1.4fr 1fr}
+    }
+    /* =========================
+   Mobile-first polish (<= 640px)
+   ========================= */
+@media (max-width: 640px){
+
+  /* 1) Header: จัดเป็น 2 แถวชัดเจน */
+  .header{
+    display: grid;
+    grid-template-areas:
+      "brand"
+      "meta";
+    row-gap: 12px;
+    padding: 14px 14px;
+  }
+  .brand{ grid-area: brand; gap: 10px; }
+  .meta{  grid-area: meta; justify-content: flex-start; gap: 8px; }
+
+  /* โลโก้บนหัวเว็บให้พอดี ไม่เบียดชื่อแบรนด์ */
+  .site-logo{ padding: 6px 10px; border-radius: 12px; }
+  .site-logo img{ height: 30px; max-width: 150px; }
+
+  /* ชื่อแบรนด์ต้องเห็นชัด */
+  .title h1{
+    font-size: clamp(16px, 4.4vw, 20px);
+    line-height: 1.25;
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .title .sub{ font-size: 12px; }
+
+  /* ป้าย/พิลล์ให้เล็กลงและห่อบรรทัด */
+  .status-pill, .exec-badge{
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  /* 2) Block headers: ลดความแน่น */
+  .block{ padding: 14px; border-radius: 14px; }
+  .block-header{
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+  .block-title{ gap: 8px; }
+  .block-title .tag{ transform: translateY(1px); }
+
+  /* 3) คอนเทนต์: ให้เป็นคอลัมน์เดียว / เว้นบรรทัดมากขึ้น */
+  .grid{ grid-template-columns: 1fr; gap: 16px; }
+
+  .cards{ grid-template-columns: 1fr; gap: 12px; }
+  .card{ padding: 12px; border-radius: 12px; }
+
+  .row, .row-3{ grid-template-columns: 1fr; gap: 10px; }
+
+  /* 4) ตัวอักษรไทยอ่านง่ายขึ้น */
+  .k{ font-size: 12px; letter-spacing: 0.2px; }
+  .v{
+    font-size: 15px;
+    line-height: 1.6;          /* เพิ่ม line-height */
+    word-break: break-word;
+    overflow-wrap: anywhere;   /* กันคำไทยยาวเบียด */
+  }
+
+  /* 5) ส่วนสรุประบบ/กราฟ */
+  .sys, .funnel, .insights{ grid-template-columns: 1fr; gap: 12px; }
+
+  .progress{ gap: 10px; }
+  .ring{ --size: 72px; --thick: 9px; }
+  .ring .txt{ font-size: 14px; }
+  .ring .sub{ font-size: 10px; }
+
+  .sys-kpis{ grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi .val{ font-size: 16px; }
+  .kpi .note{ font-size: 11px; }
+
+  .sys-list .item{ padding: 9px 10px; }
+
+  /* 6) ฟันเนล/แท่งกราฟ */
+  .bars{ height: 44px; gap: 5px; }
+  .bar{ width: 9px; }
+
+  /* 7) ปฏิทินย่อ: ขนาดตัวอักษรให้เล็กลง */
+  .mini-cal .head{ padding: 8px 10px; }
+  .mini-cal .cell{ min-height: 30px; font-size: 11px; }
+
+  /* 8) จัด footer ให้โล่งขึ้น */
+  footer{ padding: 6px 0; }
+}
+
+/* =========================
+   Small tablets (641–900px):
+   header ยังเป็น 2 แถว แต่ตัวอักษรใหญ่ขึ้น
+   ========================= */
+@media (min-width: 641px) and (max-width: 900px){
+  .header{
+    display: grid;
+    grid-template-areas:
+      "brand meta";
+    grid-template-columns: 1fr auto;
+    column-gap: 16px;
+    padding: 16px 18px;
+  }
+  .title h1{ font-size: clamp(18px, 2.2vw, 22px); }
+  .site-logo img{ height: 36px; max-width: 180px; }
+  .status-pill, .exec-badge{ font-size: 12px; padding: 7px 12px; }
+  .sys, .funnel, .insights{ grid-template-columns: 1fr 1fr; }
+  .row-3{ grid-template-columns: 1fr 1fr; }
+}
+
+/* =========================
+   Extra polish (ทุกขนาด)
+   ========================= */
+.title{ min-width: 0; } /* กันชื่อแบรนด์ถูกบีบแล้วล้น */
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER (site logo on the header) -->
+    <div class="header" role="banner" aria-label="InginiaOS Executive dashboard header">
+      <div class="brand">
+        <div class="site-logo">
+          <img src="https://img5.pic.in.th/file/secure-sv1/-inginiaOS-.png" alt="InginiaOS" loading="eager">
+        </div>
+        <div class="title">
+          <h1 id="brandName">โกดังกระถาง</h1>
+          <div class="sub">Executive Dashboard · <span style="color:var(--accent)">InginiaOS</span></div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="exec-badge">EXECUTIVE VIEW</span>
+        <div class="status-pill"><span class="dot pulse"></span> ระบบกำลังทำงานอัตโนมัติ</div>
+        <div class="status-pill">อัปเดตล่าสุด · <span style="color:var(--accent)">วันนี้</span></div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <section class="grid" aria-label="Dashboard blocks">
+
+      <!-- BLOCK 1 — Brand DNA (mocked from your DB for prototype) -->
+      <section class="block" aria-labelledby="b1-title">
+        <div class="block-header">
+          <div class="block-title">
+            <span class="tag">Block 1</span>
+            <span id="b1-title">เข้าใจธุรกิจคุณ · Brand DNA & Strategy</span>
+          </div>
+          <div class="help">สรุปตัวตนแบรนด์ “โกดังกระถาง” แบบอ่านจบใน 30 วินาที</div>
+        </div>
+
+        <div class="cards">
+          <!-- Profile card -->
+          <div class="card">
+            <div class="row">
+              <div>
+                <div class="k">Archetype</div>
+                <div class="v">The Sage (ผู้รู้ที่ไว้ใจได้)</div>
+              </div>
+              <div>
+                <div class="k">Voice & Tone</div>
+                <div class="v">กันเอง · มืออาชีพ · จริงใจ</div>
+              </div>
+            </div>
+            <div class="sep"></div>
+            <div class="row-3">
+              <div>
+                <div class="k">“Why” ที่ไม่สั่นคลอน</div>
+                <div class="v">เป็นเหมือนญาติที่ลงไปช่วยลูกค้าจริง ๆ ไม่ทิ้งงาน มีปัญหาเมื่อไรติดต่อได้เสมอ</div>
+              </div>
+              <div>
+                <div class="k">Origin Story</div>
+                <div class="v">หลงรักพื้นที่สีเขียว ชอบแก้ปัญหาและออกแบบสวนที่ดีที่สุดให้ลูกค้า</div>
+              </div>
+              <div>
+                <div class="k">Vision</div>
+                <div class="v">One-stop garden service ที่ทำให้บ้าน “อยู่สบายและสวยจริง” ด้วยงานที่จบครบในที่เดียว</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Positioning / Promise -->
+          <div class="card">
+            <div class="row">
+              <div>
+                <div class="k">Ideal Persona (สั้น)</div>
+                <div class="v">คนรักสวนที่อยากให้บ้านร่มรื่น ดูแพง แต่ไม่มีเวลาและอยากจบงานในที่เดียว</div>
+              </div>
+              <div>
+                <div class="k">Competitive Frame</div>
+                <div class="v">ร้านจัดสวนทั่วไปใน จ.ราชบุรี</div>
+              </div>
+            </div>
+            <div class="sep"></div>
+            <div class="row">
+              <div>
+                <div class="k">Before → After</div>
+                <div class="v">ก่อน: มีภาพในหัวแต่ทำไม่เสร็จเสียที · หลัง: ได้สวนตรงใจ เห็นภาพจริง ไม่ต้องวิ่งประสานเอง</div>
+              </div>
+              <div>
+                <div class="k">The Only “We”</div>
+                <div class="v">ออกแบบ-จัดหา-จัดสวน-ระบบน้ำ-ดูแลหลังงาน ครบวงจรในราคาที่คุ้มและตรงแบบ</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guardrails -->
+          <div class="card">
+            <div class="row">
+              <div>
+                <div class="k">Don’t List</div>
+                <div class="v">ไม่ยัดของเกินจำเป็น · ไม่บวกราคาแบบไม่โปร่งใส · ไม่ทิ้งงาน</div>
+              </div>
+              <div>
+                <div class="k">True Enemy</div>
+                <div class="v">งานช้า งานไม่ตรงแบบ และงบ/เวลาที่บานปลาย</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 2 — Executive System Overview -->
+      <section class="block" aria-labelledby="b2-title">
+        <div class="block-header">
+          <div class="block-title">
+            <span class="tag">Block 2</span>
+            <span id="b2-title">ภาพรวมระบบเดือนนี้ · System Overview</span>
+          </div>
+          <div class="help">สรุปความคืบหน้า + สถานะระบบ</div>
+        </div>
+
+        <div class="sys">
+          <div class="sys-summary">
+            <div class="progress">
+              <div class="ring" style="--val:68"><div class="txt">68%</div><div class="sub">Overall</div></div>
+              <div class="ring" style="--val:80"><div class="txt">80%</div><div class="sub">Awareness</div></div>
+              <div class="ring" style="--val:60"><div class="txt">60%</div><div class="sub">Consideration</div></div>
+              <div class="ring" style="--val:40"><div class="txt">40%</div><div class="sub">Conversion</div></div>
+            </div>
+            <div class="sys-kpis">
+              <div class="kpi"><div class="label">Leads เดือนนี้</div><div class="val">—</div><div class="note">จะ feed จาก Make</div></div>
+              <div class="kpi"><div class="label">โพสต์/แคมเปญ</div><div class="val">—</div><div class="note">เผยแพร่แล้ว — ชิ้น</div></div>
+              <div class="kpi"><div class="label">System Health</div><div class="val" style="color:var(--accent)">OK</div><div class="note">Automation · Tracking</div></div>
+            </div>
+          </div>
+
+          <div class="sys-list">
+            <div class="item">
+              <div><div class="k">Automation</div><div class="v" id="systemStatus">Active · 7 jobs in queue</div></div>
+              <span class="badge ok">RUNNING</span>
+            </div>
+            <div style="height:8px"></div>
+            <div class="item">
+              <div><div class="k">LINE OA Connection</div><div class="v">Webhook · Reply Bot · LIFF</div></div>
+              <span class="badge ok">CONNECTED</span>
+            </div>
+            <div style="height:8px"></div>
+            <div class="item">
+              <div><div class="k">Tracking</div><div class="v">UTM · Conversion API · Page Events</div></div>
+              <span class="badge warn">CHECKING</span>
+            </div>
+            <div style="height:8px"></div>
+            <div class="item">
+              <div><div class="k">Billing</div><div class="v">Stripe Subscription</div></div>
+              <span class="badge ok">OK</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 3 — Content + Campaign (lite exec view) -->
+      <section class="block" aria-labelledby="b3-title">
+        <div class="block-header">
+          <div class="block-title">
+            <span class="tag">Block 3</span>
+            <span id="b3-title">เนื้อหา & Funnel เดือนนี้</span>
+          </div>
+          <div class="help">ภาพรวมฟันเนล 3 ชั้น + ชิ้นงานเด่น</div>
+        </div>
+
+        <div class="funnel">
+          <div>
+            <div class="stage">
+              <h4>Awareness</h4>
+              <div class="metric"><span class="dot pulse" style="width:7px;height:7px"></span> Reels / รูปสวนก่อน-หลัง</div>
+              <div class="bars"><div class="bar" style="height:44px"></div><div class="bar m" style="height:36px"></div><div class="bar s" style="height:22px"></div><div class="bar" style="height:40px"></div><div class="bar m" style="height:28px"></div></div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="stage">
+              <h4>Consideration</h4>
+              <div class="metric"><span class="dot" style="width:7px;height:7px"></span> รีวิวลูกค้า / ขั้นตอนทำงาน</div>
+              <div class="bars"><div class="bar" style="height:30px"></div><div class="bar m" style="height:24px"></div><div class="bar s" style="height:14px"></div><div class="bar" style="height:26px"></div><div class="bar m" style="height:18px"></div></div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="stage">
+              <h4>Conversion</h4>
+              <div class="metric"><span class="dot" style="width:7px;height:7px;background:var(--ok)"></span> นัดสำรวจหน้างาน · ใบเสนอราคา</div>
+              <div class="bars"><div class="bar" style="height:18px"></div><div class="bar m" style="height:16px"></div><div class="bar s" style="height:10px"></div><div class="bar" style="height:12px"></div><div class="bar m" style="height:14px"></div></div>
+            </div>
+          </div>
+
+          <div class="highlights">
+            <div class="hl">
+              <div class="title">⭐ ชิ้นงานเด่น — “รีวิวลูกค้าจริง: สวนข้างบ้าน”</div>
+              <div class="stats"><span class="stat">Reach —</span><span class="stat">CTR —</span><span class="stat">Conv —</span></div>
+              <div class="k">หมายเหตุ</div>
+              <div class="v">เน้น Before/After และเวลาจริงที่ใช้ทำงาน เพื่อสร้างความน่าเชื่อถือ</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCK 4 — Insights & Next Step -->
+      <section class="block" aria-labelledby="b4-title">
+        <div class="block-header">
+          <div class="block-title">
+            <span class="tag">Block 4</span>
+            <span id="b4-title">สรุปผล & คำแนะนำ AI</span>
+          </div>
+          <div class="help">ไฮไลต์ผลงาน + สิ่งที่ควรโฟกัสเดือนถัดไป</div>
+        </div>
+
+        <div class="insights">
+          <div class="ai-note">
+            <div class="k">สรุปโดย AI</div>
+            <p class="lead" id="aiSummary">
+              โพสต์ “รีวิวสวนจริง + ราคากรณีศึกษา” ทำ Engagement สูงสุด <span style="color:var(--accent)">—%</span> · ควรเพิ่ม Reels ก่อน-หลังสัปดาห์ละ 2 ชิ้น
+            </p>
+            <div class="sep"></div>
+            <div class="k">Focus Next Month</div>
+            <div class="next">
+              <div class="nx"><div class="idx">1</div><div>ทำคอนเทนต์รีวิวหน้างาน 3 ชิ้น (แนบงบและเวลาจริง)</div></div>
+              <div class="nx"><div class="idx">2</div><div>ตั้งฟอร์ม “นัดสำรวจหน้างาน” ผ่าน LINE OA</div></div>
+              <div class="nx"><div class="idx">3</div><div>เก็บภาพ Before/After ทุกงานเพื่อทำกรุภาพถาวร</div></div>
+            </div>
+          </div>
+
+          <div class="rank">
+            <div class="item"><span class="chip">#1</span><div><div class="v">รีวิวลูกค้าจริง (Before/After)</div><div class="k">Eng —% · CVR —%</div></div><span class="score">A</span></div>
+            <div class="item"><span class="chip">#2</span><div><div class="v">โพสต์ How-to: ระบบน้ำสวนเล็ก</div><div class="k">CTR —% · Save —</div></div><span class="score">A-</span></div>
+            <div class="item"><span class="chip">#3</span><div><div class="v">Case Study: มุมพักผ่อน 30,000 บาท</div><div class="k">Lead — · CPL —</div></div><span class="score">B+</span></div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <div style="height:22px"></div>
+    <footer style="text-align:center;font:500 12px 'Inter';color:#9fb1c7">
+      © InginiaOS · ระบบการตลาด Human + Multi-AI · <span style="color:var(--accent)">RadiumLabs</span>
+    </footer>
+  </div>
+
+  <script>
+    // Alive ticker
+    const statusEl = document.getElementById('systemStatus');
+    const variants = [
+      'Active · 7 jobs in queue',
+      'Syncing Notion DB',
+      'Pushing events → Analytics',
+      'Listening on LINE Webhook',
+      'Refreshing Tokens',
+      'Active · 9 jobs in queue'
+    ];
+    let i=0; if(statusEl){ setInterval(()=>statusEl.textContent=variants[i++%variants.length],2800); }
+  </script>
+</body>
+</html>
